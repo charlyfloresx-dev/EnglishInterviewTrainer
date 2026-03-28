@@ -246,7 +246,16 @@ import { InterviewService } from '../../core/interview.service';
                    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-[8px] sm:text-[9px] text-white/40 hover:text-white/80 underline decoration-white/20 transition-colors flex items-center gap-1"><span class="material-icons !text-[10px]">open_in_new</span> Key Studio</a>
                 </div>
              } @else {
-                <div class="flex flex-col items-center gap-4">
+                <div class="flex flex-col items-center gap-2 sm:gap-4">
+                   <!-- STOP AI SPEECH BUTTON -->
+                   @if (audio.isSpeaking()) {
+                      <button (click)="audio.stopSpeaking()" 
+                              class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-full flex items-center gap-2 animate-bounce shadow-lg shadow-rose-600/50 border border-white/10 mb-1">
+                         <span class="material-icons !text-sm">volume_off</span>
+                         <span class="text-[9px] font-black uppercase tracking-widest">Stop AI Speaking</span>
+                      </button>
+                   }
+                   
                    @if (interview.isRecording()) {
                       <div class="flex items-center gap-2 h-10 px-6 rounded-full bg-rose-500/10 border border-rose-500/20 mb-2">
                          <div class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>

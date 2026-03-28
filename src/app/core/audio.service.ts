@@ -9,6 +9,7 @@ export class AudioService {
   readonly clarity = signal<number>(1.0); // 0.0 to 1.0 confidence
   readonly volume = signal<number>(0);
   readonly error = signal<string | null>(null);
+  readonly isSpeaking = signal<boolean>(false);
 
   private audioContext: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
@@ -190,15 +191,23 @@ export class AudioService {
     utterance.rate = 1.05; 
     utterance.pitch = 1.0;
     
-    if (onEnd) {
-      utterance.onend = () => onEnd();
-    }
+    this.isSpeaking.set(true);
+
+    utterance.onend = () => {
+      this.isSpeaking.set(false);
+      if (onEnd) onEnd();
+    };
+
+    utterance.onerror = () => {
+      this.isSpeaking.set(false);
+    };
     
     window.speechSynthesis.speak(utterance);
   }
 
   stopSpeaking() {
     window.speechSynthesis.cancel();
+    this.isSpeaking.set(false);
   }
 
   private processTranscript(transcript: string, question: InterviewQuestion): AnalysisResult {
