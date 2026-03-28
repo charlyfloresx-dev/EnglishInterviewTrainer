@@ -15,6 +15,7 @@ export class AudioService {
   private analyser: AnalyserNode | null = null;
   private mediaRecorder: MediaRecorder | null = null;
   private audioChunks: Blob[] = [];
+  private currentAudioElement: HTMLAudioElement | null = null;
 
   private interview = inject(InterviewService);
 
@@ -173,8 +174,25 @@ export class AudioService {
   playRecording() {
     const url = this.interview.lastAudioUrl();
     if (url) {
-      const audio = new Audio(url);
-      audio.play();
+      if (this.currentAudioElement) {
+        this.currentAudioElement.pause();
+        this.currentAudioElement = null;
+      }
+
+      this.currentAudioElement = new Audio(url);
+      this.isSpeaking.set(true);
+      
+      this.currentAudioElement.onended = () => {
+        this.isSpeaking.set(false);
+        this.currentAudioElement = null;
+      };
+
+      this.currentAudioElement.onerror = () => {
+        this.isSpeaking.set(false);
+        this.currentAudioElement = null;
+      };
+
+      this.currentAudioElement.play();
     }
   }
 
@@ -206,7 +224,15 @@ export class AudioService {
   }
 
   stopSpeaking() {
+    // Stop TTS
     window.speechSynthesis.cancel();
+    
+    // Stop Audio Files
+    if (this.currentAudioElement) {
+      this.currentAudioElement.pause();
+      this.currentAudioElement = null;
+    }
+
     this.isSpeaking.set(false);
   }
 
